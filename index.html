@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Una pequeña aventura</title>
+  <meta name="description" content="Una aventura hecha con cariño.">
+  <!-- Keeps this personal page out of search engines. -->
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="theme-color" content="#FBF3E1">
+  <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+  <link rel="preload" href="assets/fonts/gochi-hand.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <a class="skip-link" href="#view">Saltar al contenido</a>
+
+  <header class="topbar">
+    <a class="topbar__back" id="back" href="#/map" hidden></a>
+    <button class="topbar__sound" id="sound" type="button" aria-pressed="false"></button>
+  </header>
+
+  <!-- Every screen is drawn here by script.js -->
+  <main id="view" tabindex="-1"><p class="loading">Preparando la aventura…</p></main>
+
+  <!-- Five quick taps on the paw open the admin panel -->
+  <footer class="footer"><span id="paw"></span></footer>
+
+  <div class="wipe" id="wipe" aria-hidden="true"></div>
+  <div class="toast" id="toast" role="status"></div>
+  <noscript><p class="loading">Esta aventura necesita JavaScript para funcionar.</p></noscript>
+
+  <!-- The order matters: content first, app last. -->
+  <script src="config.js"></script>
+  <script src="vendor/qrcode.js"></script>
+  <script src="js/art.js"></script>
+  <script src="js/effects.js"></script>
+  <script src="js/qr.js"></script>
+  <script src="js/challenges.js"></script>
+  <script src="script.js"></script>
+</body>
+</html>
