@@ -14,8 +14,8 @@ JavaScript: nothing to install, no build step, no server.
 | `js/art.js`, `js/effects.js`, `js/qr.js` | Illustrations, sound and confetti, QR codes |
 | `vendor/qrcode.js` | [qrcode-generator](https://github.com/kazuhikoarase/qrcode-generator) 2.0.4, MIT. Stored here, so it can't disappear. |
 
-The guide puppy (Canelo) and the ladybug (Pipa) are original drawings. To use Snoopy, add your
-own images as explained in `assets/README.md`.
+The pictures and songs in `assets/snoopy` and `assets/audio` were supplied by the owner of the site.
+If one is missing, an original drawing (Canelo the puppy, Pipa the ladybug) takes its place.
 
 ## 1. See it on your computer
 
@@ -39,7 +39,7 @@ Open `config.js` in any text editor. Its sections are numbered:
 5. **Chapters**: titles, teasers, challenges, gifts, clues, QR links, recap
 6. **Ending**: final message, letter, photos
 7. **Hidden messages** that QR codes can open
-8. **Sound**
+8. **Sound**: the song of each screen and the short clips
 
 Then open the admin panel. Its checklist names what is still temporary, any
 picture it can't find, and any question whose answer doesn't match an option.
@@ -72,10 +72,13 @@ Copy any block into the `challenges: [ ]` list of any chapter. Separate blocks w
 ] }
 
 { type: "flashlight", title: "...", instructions: "...", success: "...",
-  items: [{ icon: "key", name: "Llave" }] }                    // up to 8 objects
+  items: [{ icon: "key", name: "Llave" }],                     // up to 8 objects
+  image: "assets/...jpg" }                                     // optional background
 
 { type: "thisOrThat", title: "...", instructions: "...", countdown: 3,
-  rounds: [{ question: "...", options: ["{her}", "{him}"], reaction: "..." }] }
+  sound: "gato",                                               // optional clip
+  rounds: [{ question: "...", options: ["{her}", "{him}"], reaction: "...",
+    onlyAnswer: "{her}", wrongSound: "pedo" }] }               // optional: the other one can't win
 
 { type: "match", title: "...", instructions: "...", success: "...",
   pairs: [{ image: "assets/photos/memory-1.jpg", art: "heart", text: "..." }] }
@@ -83,13 +86,13 @@ Copy any block into the `challenges: [ ]` list of any chapter. Separate blocks w
 { type: "together", title: "...", instructions: "...", icon: "camera",
   timer: 15, doneButton: "¡Listo!" }                           // timer: 0 for no timer
 
-{ type: "code", title: "...", instructions: "...", answer: "GIRASOL",
+{ type: "code", title: "...", instructions: "...", answer: "TULIPANES",
   hints: ["..."], success: "...", showLetters: false }         // answer can be ["ONE", "TWO"]
 
 { type: "arcade", title: "...", instructions: "...", goal: 12, lives: 3, success: "..." }
 
 { type: "versus", title: "...", instructions: "...", game: "Mario Kart",
-  players: ["{her}", "{him}"], winsNeeded: 2, prediction: "...",
+  players: ["{her}", "{him}"], winsNeeded: 2, prediction: "...", image: "",
   winMessages: ["if she wins", "if you win"] }
 
 { type: "recap", title: "...", instructions: "...", button: "..." }
@@ -97,11 +100,14 @@ Copy any block into the `challenges: [ ]` list of any chapter. Separate blocks w
 { type: "constellation", title: "...", instructions: "...", success: "..." }
 ```
 
+Any challenge accepts `music: "assets/audio/..."`, and a quiz accepts
+`sounds: { good: "yayy", bad: "pedo" }` with the clip names of section 8.
+
 If you change the final password, change the `letter` of each chapter to match.
 
 ### QR codes
 
-In chapter 1, set `gift.qr.url` to any `https://` address. As delivered it opens
+In chapter 2, set `gift.qr.url` to any `https://` address. As delivered it opens
 the hidden message called `boleto` in section 7. She is on her own phone and
 can't scan her own screen, so there is always a button that opens the same link.
 

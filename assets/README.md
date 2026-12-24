@@ -11,7 +11,7 @@ site shows its own illustrations, so nothing ever looks broken.
 | `gifts/` | `gift-1.jpg` to `gift-4.jpg` | `gift.photo` of each chapter | 1200 x 900 |
 | `photos/` | `us.jpg` | `ending.photo` | 1000 x 1000 |
 | `photos/` | `memory-1.jpg`, `memory-2.jpg`... | `pairs` in the matching game, `recap.photo`, `ending.photos` | 1000 x 750 |
-| `audio/` | `song.mp3` | `audio.music` | under 5 MB |
+| `audio/` | `song.mp3` | `audio.music` (one per screen) or `audio.clips` | under 5 MB |
 
 - Use lowercase names without spaces or accents. GitHub treats `Us.JPG` and `us.jpg` as different files.
 - iPhone photos may be `.heic`. Export them as `.jpg` first.

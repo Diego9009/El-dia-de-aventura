@@ -1,12 +1,16 @@
 /* ============================================================================
-   EFFECTS.JS: sound and confetti. No libraries, no audio files needed.
+   EFFECTS.JS: sound, music and confetti. No libraries.
      Sound.play("tap" | "good" | "bad" | "win" | "open")
+     Sound.play("name")   also plays the clips listed in config.js
+     Sound.music(path)    loops a song; "" stops it
      Confetti.burst("cinema" | "flowers" | "arcade" | "stars")
    ========================================================================== */
 window.reducedMotion = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 window.Sound = (() => {
-  let ctx = null, enabled = false, music = null;
+  let ctx = null, enabled = false;
+  let player = null, track = "", loaded = "", level = 0.35, clip = null;
+  const places = {}, clips = {};
 
   // [frequency in Hz, start in seconds, length in seconds]
   const TUNES = {
@@ -18,7 +22,15 @@ window.Sound = (() => {
   };
 
   function play(name) {
-    if (!enabled || !TUNES[name]) return;
+    if (!enabled) return;
+    if (clips[name]) {
+      stopClip();
+      clip = clips[name];
+      clip.currentTime = 0;
+      clip.play().catch(() => {});
+      return;
+    }
+    if (!TUNES[name]) return;
     try {
       ctx = ctx || new (window.AudioContext || window.webkitAudioContext)();
       if (ctx.state === "suspended") ctx.resume();
@@ -36,19 +48,49 @@ window.Sound = (() => {
     } catch (e) { /* sound is a bonus: never let it stop the adventure */ }
   }
 
-  function setEnabled(on, musicPath) {
-    enabled = on;
-    if (!musicPath) return;
-    if (!music && on) {
-      music = new Audio(musicPath);
-      music.loop = true;
-      music.volume = 0.35;
+  /* One single player for all the songs: once a touch has started it, iPhones
+     let it change songs by itself. Each song remembers where it was. */
+  function music(path, volume = 0.35) {
+    track = path || "";
+    level = volume;
+    sync();
+  }
+  function sync() {
+    if (!enabled || !track || document.hidden) { if (player) player.pause(); return; }
+    if (!player) { player = new Audio(); player.loop = true; }
+    player.volume = level;
+    if (loaded !== track) {
+      if (loaded) places[loaded] = player.currentTime;
+      loaded = track;
+      player.src = track;
+      const at = places[track] || 0;
+      if (at) player.addEventListener("loadedmetadata", () => { player.currentTime = at; }, { once: true });
     }
-    // Browsers may refuse until the first tap. It starts on the next toggle.
-    if (music) on ? music.play().catch(() => {}) : music.pause();
+    if (player.paused) player.play().catch(() => {});   // refused until the first touch
+  }
+  // Phones refuse music before a touch: try again with each one until it plays.
+  ["click", "keydown"].forEach((type) => addEventListener(type, () => { if (track && (!player || player.paused)) sync(); }));
+  document.addEventListener("visibilitychange", sync);
+
+  function addClips(list) {
+    Object.entries(list || {}).forEach(([name, path]) => {
+      clips[name] = new Audio(path);
+      clips[name].preload = "auto";
+    });
+  }
+  function stopClip() { if (clip) { clip.pause(); clip = null; } }
+
+  function setEnabled(on) {
+    enabled = on;
+    if (!on) stopClip();
+    sync();
   }
 
-  return { play, setEnabled, get enabled() { return enabled; } };
+  return {
+    play, music, addClips, stopClip, setEnabled,
+    get enabled() { return enabled; },
+    get busy() { return !!clip && !clip.paused && !clip.ended; }   // a clip is sounding
+  };
 })();
 
 window.Confetti = (() => {

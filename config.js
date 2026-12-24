@@ -19,29 +19,33 @@ window.ADVENTURE = {
   /* ---------- 1. PEOPLE ------------------------------------------------- */
   people: {
     her: "amor",            // her name or nickname
-    him: "tu novio"         // your name
+    him: "tu novio"         // how you appear in the texts
   },
 
   /* ---------- 2. HOME PAGE ---------------------------------------------- */
   home: {
-    title: "Snoopy's Little Gift Adventure",
-    greeting: "Hola, {her}.",
+    // First screen: phones only allow music after a touch, so she opens this.
+    cover: { image: "assets/snoopy/soplando-velas.jpg", text: "Hay algo para ti, princesa.", button: "Toca para abrir" },
+    title: "Snoopy's and you in the little Gift Adventure",
+    greeting: "Hola, corazón,",
     message:
-      "Hoy no es un día cualquiera. He preparado una pequeña aventura para ti. " +
-      "Hay sorpresas escondidas, algunas misiones que completar y regalos " +
-      "esperando a ser descubiertos. ¿Estás lista para comenzar?",
+      "Hoy es un día especial, no porque sea Navidad, sino porque es tu cumpleaños número 23 (más viejita que yo). " +
+      "Y por eso hoy quise hacerte un detalle especial: como ya eres una adulta, vas a tener que llevar a cabo " +
+      "una aventura para conseguir todos tus regalos de cumpleaños. AAARE YOU READYYYYYY???",
     startButton: "START OUR ADVENTURE",
     continueButton: "Continuar la aventura",
-    image: ""               // e.g. "assets/snoopy/hero.png"
+    image: "assets/snoopy/lucecitas.jpg"
   },
 
   /* ---------- 3. ARTWORK SHOWN WHEN SHE FINISHES A CHAPTER --------------- */
-  celebrationImage: "",     // e.g. "assets/snoopy/celebrate.png"
+  // A chapter can have its own: add celebrationImage: "..." inside it.
+  celebrationImage: "assets/snoopy/fiesta-champagne.jpg",
 
   /* ---------- 4. DASHBOARD ---------------------------------------------- */
   map: {
     title: "Nuestro mapa de hoy",
-    intro: "Cuatro capítulos, un solo día. Cada uno guarda una sorpresa y una letra.",
+    intro: "Son 4 capítulos del día de hoy, cada uno con su detalle incluido. Tienes que sacar a la mujer inteligente y competitiva que tienes dentro de ti (tal vez, muuuy adentro de ti).",
+    background: "assets/snoopy/fondo-nieve.jpg",
     finished: "Encontraste todo lo que había escondido. La carta es tuya para siempre."
   },
 
@@ -58,7 +62,7 @@ window.ADVENTURE = {
        letter      a letter she earns. The letters help with the last password.
        challenges  a list. Add, remove, reorder or copy blocks freely.
        celebration what is said when she finishes
-       gift        the reward (see the notes in chapter 1)
+       gift        the reward (see the notes in chapter 2)
        recap       the line and photo used in the chapter 4 recap
 
      CHALLENGE TYPES (any type works in any chapter)
@@ -78,19 +82,85 @@ window.ADVENTURE = {
 
     /* ===== CHAPTER 1 ==================================================== */
     {
-      theme: "cinema",
-      title: "Movie Time",
-      teaser: "Una función especial, una selva a oscuras y un boleto con tu nombre.",
-      intro: "Toda gran aventura empieza con las luces apagadas. Supera tres pruebas de cine y el boleto será tuyo.",
-      image: "",
+      theme: "flowers",
+      title: "Flower Power",
+      teaser: "Retos para dos, preguntas peligrosas y un jardín que crece contigo.",
+      intro: "En este capítulo te ayuda tu pareja. Cada reto que completen hará florecer una parte de nuestro jardín.",
+      image: "assets/snoopy/capitulo-flores.jpg",
+      celebrationImage: "assets/snoopy/fiesta-flores.jpg",
       startCode: "",
       letter: "A",
 
       challenges: [
         {
+          type: "thisOrThat",
+          title: "¿Quién de los dos?",
+          instructions: "Cerremos los ojos. Al terminar la cuenta, hay que señalar al culpable al mismo tiempo.",
+          countdown: 3,                   // seconds; 0 = no countdown
+          sound: "gato",                  // plays when someone is chosen (see section 8)
+          rounds: [
+            { question: "¿Quién tarda más en elegir qué comer?", options: ["Laurita", "{him}"], reaction: "Queda registrado oficialmente." },
+            { question: "¿Quién se duerme primero viendo una película?", options: ["Laurita", "{him}"], reaction: "Lo vamos a comprobar muy pronto." },
+            { question: "¿Quién canta más fuerte en el carro?", options: ["Laurita", "{him}"], reaction: "Y nadie le va a pedir que pare." },
+            // onlyAnswer: the other option can't win. Each try makes this one grow
+            // until it covers the whole screen.
+            { question: "¿Quién se ha echado más pedos hoy?", options: ["Laurita", "{him}"], onlyAnswer: "Laurita", wrongSound: "pedo", reaction: "Caso cerrado. El jurado fue unánime." }
+          ]
+        },
+        {
+          type: "match",
+          title: "Cada foto con su historia",
+          instructions: "Toca una foto y después la frase que le corresponde.",
+          // image: your photo. art: the drawing used while image is "".
+          pairs: [
+            { image: "assets/snoopy/carrito.jpg", art: "coffee",  text: "Así empezó nuestro día" },
+            { image: "assets/snoopy/tomando-coca.jpg", art: "popcorn", text: "Lo que se acaba antes de los avances" },
+            { image: "assets/snoopy/explorador.jpg", art: "paw",     text: "Quien nos guía en esta aventura" },
+            { image: "assets/snoopy/enamorado.jpg", art: "heart",   text: "Lo que siento cuando te ríes" }
+          ],
+          success: "Todas en su lugar."
+        },
+        {
+          type: "code",
+          title: "La palabra secreta",
+          instructions: "Tenemos forma de copa, venimos en todos los colores y en Holanda hay campos enteros llenos de nosotros. ¿Qué flores somos?",
+          answer: ["TULIPANES", "TULIPAN"],   // capitals and accents don't matter
+          hints: ["Tiene nueve letras.", "Empieza con TULI…"],
+          success: "Tulipanes. El jardín está completo."
+        }
+      ],
+
+      celebration: "Tu jardín floreció entero. Y hay flores que no necesitan agua.",
+
+      gift: {
+        style: "gift",
+        wrapped: "Este regalo huele a primavera.",
+        name: "Tulipanes LEGO",
+        message: "Flores que no se marchitan, para armar juntos pieza por pieza.",
+        photo: "assets/snoopy/tulipanes.jpg",
+        clue: "Pregúntame qué tienes escondido en la cajuela.",
+        qr: null                          // or { url: "...", caption: "...", linkLabel: "..." }
+      },
+      recap: { text: "Hiciste florecer un jardín completo.", photo: "assets/snoopy/girasol.jpg" }
+    },
+
+    /* ===== CHAPTER 2 ==================================================== */
+    {
+      theme: "cinema",
+      title: "Movie Time",
+      teaser: "Una función especial, una selva a oscuras y un boleto con tu nombre.",
+      intro: "Toda gran aventura empieza con las luces apagadas. Supera tres pruebas de cine y el boleto será tuyo.",
+      image: "assets/snoopy/capitulo-cine.jpg",
+      celebrationImage: "assets/snoopy/fiesta-champagne.jpg",
+      startCode: "",
+      letter: "M",
+
+      challenges: [
+        {
           type: "quiz",
           title: "Adivina la película",
-          instructions: "Cada tira de película esconde un título. ¿Cuál es?",
+          instructions: "Cada tira de película esconde el nombre. Son fáciles porque sé que no eres la mayor cineasta, pero lo bueno es que tienes un novio con cultura :)",
+          sounds: { good: "yayy", bad: "pedo" },   // see section 8
           questions: [
             {
               // clues: emoji, or image paths such as "assets/photos/scene1.jpg"
@@ -119,6 +189,8 @@ window.ADVENTURE = {
         {
           type: "flashlight",
           title: "Perdidos en la selva",
+          image: "assets/snoopy/selva.jpg",
+          music: "assets/audio/suspenso.m4a",
           instructions: "Se fue la luz en plena expedición. Mueve la linterna con el dedo y toca los cinco objetos escondidos.",
           // icon: compass, key, map, film, ticket, camera, popcorn, star,
           //       heart, paw, flower, moon, coffee, pad, trophy, clapper
@@ -129,12 +201,13 @@ window.ADVENTURE = {
             { icon: "film",    name: "Película" },
             { icon: "ticket",  name: "Boleto" }
           ],
-          success: "Encontraste todo. La expedición puede continuar."
+          success: "Encontraste todo. ¿Ya te vas dando cuenta de cuál película es?"
         },
         {
           type: "quiz",
           title: "Antes de la función",
           instructions: "Tres preguntas rápidas y se abre la sala.",
+          sounds: { good: "yayy", bad: "pedo" },
           questions: [
             {
               question: "¿Qué grita el director para empezar a grabar?",
@@ -160,7 +233,7 @@ window.ADVENTURE = {
         }
       ],
 
-      celebration: "Sobreviviste a la selva y al examen de cine. Tu lugar está reservado.",
+      celebration: "¡Lo lograste! Me parece que alguien está capacitada para ver La La Land 😈",
 
       gift: {
         style: "ticket",                  // "ticket" = cinema ticket with QR, "gift" = present
@@ -169,7 +242,7 @@ window.ADVENTURE = {
         message: "Vale por una película, unas palomitas grandes y mi mano durante toda la función.",
         photo: "",                        // e.g. "assets/gifts/ticket.jpg"
         clue: "",                         // optional: where to find the physical gift
-        ticket: { place: "Punto Valle", date: "Hoy", seat: "Junto a mí" },
+        ticket: { place: "Punto Valle VIP", date: "25 de diciembre, 4:20 PM", seat: "Sala 7, fila B, butacas 3 y 4" },
         qr: {
           // Where the QR code goes. Replace with any https:// address.
           // "#/secret/..." opens one of the hidden messages in section 7.
@@ -178,75 +251,7 @@ window.ADVENTURE = {
           linkLabel: "Abrir el mensaje"
         }
       },
-      recap: { text: "Encontraste el camino en plena selva, a oscuras.", photo: "" }
-    },
-
-    /* ===== CHAPTER 2 ==================================================== */
-    {
-      theme: "flowers",
-      title: "Flower Power",
-      teaser: "Retos para dos, preguntas peligrosas y un jardín que crece contigo.",
-      intro: "Este capítulo se juega en pareja. Cada reto que completen hará florecer una parte del jardín.",
-      image: "",
-      startCode: "",
-      letter: "M",
-
-      challenges: [
-        {
-          type: "thisOrThat",
-          title: "¿Quién de los dos?",
-          instructions: "Cierren los ojos. Al terminar la cuenta, señalen al culpable al mismo tiempo.",
-          countdown: 3,                   // seconds; 0 = no countdown
-          rounds: [
-            { question: "¿Quién tarda más en elegir qué comer?", options: ["{her}", "{him}"], reaction: "Queda registrado oficialmente." },
-            { question: "¿Quién se duerme primero viendo una película?", options: ["{her}", "{him}"], reaction: "Lo vamos a comprobar muy pronto." },
-            { question: "¿Quién canta más fuerte en el coche?", options: ["{her}", "{him}"], reaction: "Y nadie le va a pedir que pare." },
-            { question: "¿Quién dio el mejor abrazo de hoy?", options: ["{her}", "{him}"], reaction: "Se aceptan revanchas." }
-          ]
-        },
-        {
-          type: "match",
-          title: "Cada foto con su historia",
-          instructions: "Toca una foto y después la frase que le corresponde.",
-          // image: your photo. art: the drawing used while image is "".
-          pairs: [
-            { image: "", art: "coffee",  text: "Así empezó nuestro día" },
-            { image: "", art: "popcorn", text: "Lo que se acaba antes de los avances" },
-            { image: "", art: "paw",     text: "Quien nos guía en esta aventura" },
-            { image: "", art: "heart",   text: "Lo que siento cuando te ríes" }
-          ],
-          success: "Todas en su lugar."
-        },
-        {
-          type: "together",
-          title: "Quince segundos de fama",
-          instructions: "Pongan su canción favorita y graben un video bailando. No se vale parar antes de que termine el tiempo.",
-          icon: "camera",
-          timer: 15,                      // seconds; 0 = no timer
-          doneButton: "¡Lo logramos!"
-        },
-        {
-          type: "code",
-          title: "La palabra secreta",
-          instructions: "Tengo muchos pétalos, soy muy alta y todo el día miro al sol. ¿Qué flor soy?",
-          answer: "GIRASOL",              // capitals and accents don't matter
-          hints: ["Tiene siete letras.", "Empieza con GIRA…"],
-          success: "Girasol. El jardín está completo."
-        }
-      ],
-
-      celebration: "Tu jardín floreció entero. Y hay flores que no necesitan agua.",
-
-      gift: {
-        style: "gift",
-        wrapped: "Este regalo huele a primavera.",
-        name: "Set de flores LEGO",
-        message: "Flores que no se marchitan, para armar juntos pieza por pieza.",
-        photo: "",
-        clue: "Pregúntame qué traigo escondido en la mochila.",
-        qr: null                          // or { url: "...", caption: "...", linkLabel: "..." }
-      },
-      recap: { text: "Hiciste florecer un jardín completo.", photo: "" }
+      recap: { text: "Encontraste el camino en plena selva, a oscuras.", photo: "assets/snoopy/capitulo-cine.jpg" }
     },
 
     /* ===== CHAPTER 3 ======================================================
@@ -256,8 +261,9 @@ window.ADVENTURE = {
       theme: "arcade",
       title: "Player Two",
       teaser: "Se busca segundo jugador. Experiencia requerida: hacer trampa con estilo.",
-      intro: "Toda buena partida necesita un player two. La mía siempre has sido tú.",
-      image: "",
+      intro: "Toda buena partida necesita la compañía de un player two, como en el It Takes Two. La mía siempre has sido tú.",
+      image: "assets/snoopy/capitulo-videojuegos.jpg",
+      celebrationImage: "assets/snoopy/fiesta-musica.jpg",
       startCode: "",
       letter: "O",
 
@@ -275,33 +281,37 @@ window.ADVENTURE = {
           title: "La gran carrera",
           instructions: "Tomen los controles. Gana quien llegue primero a dos victorias.",
           game: "Mario Kart",
-          players: ["{her}", "{him}"],
+          image: "assets/snoopy/mario.jpg",
+          players: ["Laurita", "{him}"],
           winsNeeded: 2,
           prediction: "Antes de empezar, ¿quién va a ganar?",
-          winMessages: ["Victoria para {her}. Era de esperarse.", "Ganó {him}, pero solo porque se distrajeron viéndose."]
+          winMessages: ["Victoria para ti, mi amor. Ni yo me lo esperaba, la verdad.", "Ganó {him}, pero solo porque se distrajeron viéndose."]
         },
         {
-          type: "together",
-          title: "Bonus cooperativo",
-          instructions: "Abrazo de equipo. Si alguien se suelta antes de tiempo, se reinicia el nivel.",
-          icon: "heart",
-          timer: 20,
-          doneButton: "Nivel superado"
+          type: "versus",
+          title: "El duelo de mesa",
+          instructions: "Dejen los controles y saquen el Piles. Es una sola partida: quien la gane se lleva la gloria.",
+          game: "Piles",
+          image: "assets/snoopy/mesa.jpg",
+          players: ["Laurita", "{him}"],
+          winsNeeded: 1,
+          prediction: "Antes de empezar, ¿quién va a ganar?",
+          winMessages: ["Victoria para ti, princesa. Exijo la revancha.", "Ganó {him}. Hay que disfrutarlo, porque no pasa seguido."]
         }
       ],
 
-      celebration: "Partida terminada. Desbloqueaste el mejor modo de juego: cooperativo.",
+      celebration: "Partida terminada. Desbloqueaste el modo de juego que más me gusta: juntos.",
 
       gift: {
         style: "gift",
         wrapped: "Este cofre tiene tu nombre en la tapa.",
-        name: "Tu regalo sorpresa",       // <-- write the real gift here
+        name: "Pila portátil",
         message: "Porque contigo hasta perder es divertido.",
-        photo: "",
+        photo: "assets/snoopy/viendo-celular.jpg",
         clue: "Cierra los ojos y extiende las manos.",
         qr: null
       },
-      recap: { text: "Demostraste quién manda con el control en la mano.", photo: "" }
+      recap: { text: "Demostraste quién manda con el control en la mano.", photo: "assets/snoopy/capitulo-videojuegos.jpg" }
     },
 
     /* ===== CHAPTER 4 ==================================================== */
@@ -310,7 +320,8 @@ window.ADVENTURE = {
       title: "The Last Surprise",
       teaser: "Un sobre sellado que solo se abre cuando ya salieron las estrellas.",
       intro: "Llegaste a la última página de hoy. Antes de abrirla, miremos un momento hacia atrás.",
-      image: "",
+      image: "assets/snoopy/capitulo-pijama.jpg",
+      celebrationImage: "assets/snoopy/fiesta-corazon.jpg",
       startCode: "",
       letter: "",                         // "" shows "?": this is the letter she must guess
 
@@ -318,14 +329,14 @@ window.ADVENTURE = {
         {
           type: "recap",
           title: "Lo que vivimos hoy",
-          instructions: "Tres capítulos, tres recuerdos nuevos.",
+          instructions: "Tres capítulos, tres memorias nuevas.",
           button: "Seguir hacia la última puerta"
         },
         {
           type: "constellation",
           title: "Une las estrellas",
           instructions: "Toca las estrellas en orden, empezando por la uno.",
-          success: "Esta constelación no sale en los mapas. La hice para ti."
+          success: "Esta constelación no sale en los mapas o el Waze. Es solo para ti."
         },
         {
           type: "code",
@@ -333,7 +344,7 @@ window.ADVENTURE = {
           instructions: "Junta las letras que ganaste. Falta una, pero ya sabes cuál es la palabra.",
           answer: "AMOR",
           showLetters: true,              // shows the letters she has earned
-          hints: ["Son cuatro letras.", "Es lo que siento por ti."],
+          hints: ["Son cuatro letras.", "Es lo que mereces más que nadie en esta vida."],
           success: "Siempre fue esa."
         }
       ],
@@ -343,10 +354,10 @@ window.ADVENTURE = {
       gift: {
         style: "gift",
         wrapped: "El último de hoy. Ábrelo despacio.",
-        name: "La última sorpresa",       // <-- write the real gift here
+        name: "LEGO de Snoopy",
         message: "Lo guardé para el final porque quería ver tu cara al abrirlo.",
-        photo: "",
-        clue: "Mira a tu alrededor. Está más cerca de lo que crees.",
+        photo: "assets/snoopy/casita.jpg",
+        clue: "Mira a tu alrededor. Fue nuestro acompañante toda la aventura.",
         qr: null
       },
       recap: { text: "", photo: "" }
@@ -357,9 +368,10 @@ window.ADVENTURE = {
   ending: {
     headline: "Adventure completed. But the best part of my story will always be you.",
     openButton: "Abrir la carta",
-    photo: "",                            // e.g. "assets/photos/us.jpg"
+    art: "assets/snoopy/corazon-gigante.png",   // inside the heart of stars
+    photo: "assets/snoopy/atardecer.jpg",
     photoCaption: "Tú y yo",
-    letterGreeting: "Para ti, {her}:",
+    letterGreeting: "Para ti, princesa:",
     letter: [                             // one line = one paragraph
       "Hoy te hice buscar objetos en la oscuridad, adivinar palabras y perseguir corazones. La verdad es que solo quería una excusa para pasar el día entero contigo.",
       "Los regalos se pueden envolver. Lo que siento cuando te veo reír, no. Por eso quise dártelo así, en pedacitos, a lo largo de un día que fuera solo nuestro.",
@@ -367,7 +379,7 @@ window.ADVENTURE = {
       "Que vengan muchos capítulos más."
     ],
     signature: "Con todo mi amor, {him}",
-    photos: []                            // extra photos, e.g. ["assets/photos/1.jpg", "assets/photos/2.jpg"]
+    photos: ["assets/snoopy/noche.jpg", "assets/snoopy/paisaje.jpg", "assets/snoopy/carta.jpg"]
   },
 
   /* ---------- 7. HIDDEN MESSAGES FOR QR CODES -----------------------------
@@ -376,8 +388,8 @@ window.ADVENTURE = {
   secrets: {
     boleto: {
       title: "Admite a dos",
-      message: "Si estás leyendo esto, ya casi se apagan las luces. Guarda tu celular, elige tus palomitas y dame la mano.",
-      image: ""
+      message: "Si estás leyendo esto, ya casi es hora del cine. Guarda tu celular, elige tus palomitas y dame un beso.",
+      image: "assets/snoopy/tomando-coca.jpg"
     },
     pista: {
       title: "Encontraste una pista",
@@ -388,12 +400,26 @@ window.ADVENTURE = {
 
   /* ---------- 8. SOUND ---------------------------------------------------- */
   audio: {
-    startEnabled: false,                  // she can always switch it with the speaker button
-    music: ""                             // optional background song, e.g. "assets/audio/song.mp3"
+    startEnabled: true,                   // she can always switch it with the speaker button
+    volume: 0.35,                         // music, 0 to 1 (iPhones ignore it and use the side buttons)
+    // Song that loops on each screen. "" = silence.
+    music: {
+      home: "assets/audio/navidad.m4a",
+      map: "assets/audio/navidad.m4a",
+      celebrate: "assets/audio/bailando.m4a",
+      gift: "assets/audio/bailando.m4a",
+      ending: "assets/audio/diamond.m4a"
+    },
+    // Short sounds. Use the name on the left in sound: or sounds: of a challenge.
+    clips: {
+      pedo: "assets/audio/pedo.m4a",
+      yayy: "assets/audio/yayy.m4a",
+      gato: "assets/audio/gato.m4a"
+    }
   },
 
   /* ---------- 9. ADVANCED ------------------------------------------------- */
   // Progress is stored in the phone under this name. Changing it starts
   // everyone from zero.
-  storageKey: "little-gift-adventure-v1"
+  storageKey: "little-gift-adventure-v2"
 };

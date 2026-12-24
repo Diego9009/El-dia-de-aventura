@@ -6,7 +6,8 @@
      cfg    the challenge block from config.js
      done   call done("message") when she completes it
      kit    helpers: text() cleans text and fills in names, picture() makes a
-            safe image, letters() returns the letters she has earned
+            safe image, letters() returns the letters she has earned, hold()
+            keeps her on this screen until it is called with false
    It may return a function that cleans up timers when she leaves the screen.
    To invent a new type, add a function here and use its name in config.js.
    ========================================================================== */
@@ -30,6 +31,7 @@ window.Challenges = {};
   /* ---------- Quiz ---------- */
   Challenges.quiz = (root, cfg, done, kit) => {
     let index = 0;
+    const sounds = { good: "good", bad: "bad", ...cfg.sounds };
     const draw = () => {
       const q = cfg.questions[index];
       const strip = q.clues && q.clues.length
@@ -50,11 +52,11 @@ window.Challenges = {};
           btn.disabled = true;
           btn.classList.add("is-wrong");
           wobble(btn);
-          Sound.play("bad");
+          Sound.play(sounds.bad);
           $(root, ".feedback").textContent = kit.plain(q.hint || "Casi. Prueba con otra.");
           return;
         }
-        Sound.play("good");
+        Sound.play(sounds.good);
         $$(root, ".option").forEach((b) => (b.disabled = true));
         btn.classList.add("is-right");
         const last = index === cfg.questions.length - 1;
@@ -70,14 +72,14 @@ window.Challenges = {};
   };
 
   /* ---------- Flashlight: hidden objects ---------- */
-  Challenges.flashlight = (root, cfg, done) => {
+  Challenges.flashlight = (root, cfg, done, kit) => {
     // Well-spread places (in %), so objects never overlap or touch the edges.
     const spots = shuffle([[20, 18], [74, 14], [48, 34], [18, 52], [80, 48], [42, 66], [76, 78], [18, 84]]);
     const items = cfg.items.slice(0, spots.length);
     let found = 0;
     root.innerHTML = `
       <div class="jungle">
-        ${Art.jungle()}
+        <div class="jungle__scene">${kit.picture(cfg.image, "", Art.jungle())}</div>
         ${items.map((it, i) => `<button type="button" class="hidden-item" data-i="${i}" style="left:${spots[i][0]}%;top:${spots[i][1]}%;--turn:${(i * 37) % 50 - 25}deg" aria-label="Objeto escondido ${i + 1}">${Art.icon(it.icon)}</button>`).join("")}
         <div class="jungle__dark"></div>
       </div>
@@ -128,11 +130,34 @@ window.Challenges = {};
       const stage = $(root, ".reel__stage");
       const choices = () => {
         stage.innerHTML = `<div class="duel">${r.options.map((o, i) => `<button type="button" class="duel__side" data-i="${i}">${Art.icon(i ? "star" : "heart")}<b>${kit.text(kit.cap(o))}</b></button>`).join("")}</div>`;
+        const only = r.onlyAnswer ? r.options.indexOf(r.onlyAnswer) : -1;
+        let tries = 0;
+        const grow = () => {
+          // Each try makes the right one bigger; the fourth covers the screen.
+          tries++;
+          kit.hold(true);
+          Sound.play(r.wrongSound || "bad");
+          const big = $$(stage, "button")[only], duel = $(stage, ".duel");
+          if (tries < 4) {
+            const sizes = [`${[1, 2, 4, 8][tries]}fr`, "minmax(52px, 1fr)"];
+            duel.style.gridTemplateColumns = (only ? sizes.reverse() : sizes).join(" ");
+            big.style.setProperty("--grow", 1 + tries * 0.35);
+          } else {
+            $$(stage, "button").forEach((x) => (x.hidden = x !== big));
+            big.classList.add("is-everything");
+            document.body.classList.add("no-scroll");
+          }
+          big.focus({ preventScroll: true });
+        };
         $$(stage, "button").forEach((b) => (b.onclick = () => {
+          if (only >= 0 && +b.dataset.i !== only) return grow();
+          b.classList.remove("is-everything");
+          document.body.classList.remove("no-scroll");
+          kit.hold(false);
           picks.push(r.options[+b.dataset.i]);
           $$(stage, "button").forEach((x) => (x.disabled = true));
           b.classList.add("is-picked");
-          Sound.play("good");
+          Sound.play(cfg.sound || "good");
           if (index === cfg.rounds.length - 1) return done(r.reaction || cfg.success);
           $(root, ".feedback").textContent = kit.plain(r.reaction || "Anotado.");
           $(root, ".after").innerHTML = `<button type="button" class="btn">Siguiente ronda</button>`;
@@ -159,7 +184,7 @@ window.Challenges = {};
       };
     };
     draw();
-    return () => clearTimeout(timer);
+    return () => { clearTimeout(timer); document.body.classList.remove("no-scroll"); };
   };
 
   /* ---------- Match photographs and captions ---------- */
@@ -376,28 +401,29 @@ window.Challenges = {};
   /* ---------- Scoreboard for a real competition ---------- */
   Challenges.versus = (root, cfg, done, kit) => {
     const need = cfg.winsNeeded || 2, score = [0, 0], names = cfg.players.map(kit.cap);
+    const photo = cfg.image ? `<div class="versus-photo">${kit.picture(cfg.image, "", Art.icon("trophy"))}</div>` : "";
     let bet = null;
     const predict = () => {
-      root.innerHTML = `<h3>${kit.text(cfg.prediction)}</h3>
+      root.innerHTML = `${photo}<h3>${kit.text(cfg.prediction)}</h3>
         <div class="duel">${names.map((n, i) => `<button type="button" class="duel__side" data-i="${i}">${Art.icon(i ? "star" : "heart")}<b>${kit.text(n)}</b></button>`).join("")}</div>`;
       $$(root, "button").forEach((b) => (b.onclick = () => { bet = +b.dataset.i; Sound.play("tap"); board(); }));
     };
     const board = () => {
       const winner = score.findIndex((s) => s >= need);
       root.innerHTML = `
-        <h3 tabindex="-1">${kit.text(cfg.game)}</h3>
+        ${photo}<h3 tabindex="-1">${kit.text(cfg.game)}</h3>
         <div class="scoreboard">${names.map((n, i) => `
           <div class="player ${winner === i ? "is-winner" : ""}"><b>${kit.text(n)}</b>
             <span class="wins" role="img" aria-label="${score[i]} de ${need} victorias">${Array.from({ length: need }, (_, k) => `<span class="${k < score[i] ? "is-on" : ""}">${Art.icon("trophy")}</span>`).join("")}</span>
-            ${winner < 0 ? `<button type="button" class="btn btn--small" data-win="${i}">Ganó esta ronda</button>` : ""}</div>`).join("")}</div>
+            ${winner < 0 ? `<button type="button" class="btn btn--small" data-win="${i}">${need === 1 ? "Ganó la partida" : "Ganó esta ronda"}</button>` : ""}</div>`).join("")}</div>
         <p class="feedback" role="status"></p>
         ${winner < 0 && score[0] + score[1] ? `<button type="button" class="link-btn" data-undo>Corregir marcador</button>` : ""}`;
       $$(root, "[data-win]").forEach((b) => (b.onclick = () => { score[+b.dataset.win]++; Sound.play("good"); board(); }));
       const undo = $(root, "[data-undo]");
       if (undo) undo.onclick = () => { score[0] = score[1] = 0; board(); };
       if (winner >= 0) {
-        const msg = (cfg.winMessages || [])[winner] || "¡Qué partida!";
-        done(msg + (bet === null ? "" : bet === winner ? " Y acertaron el pronóstico." : " Nadie lo vio venir."));
+        if (bet !== null) $(root, ".feedback").textContent = bet === winner ? "Acertaste el pronóstico." : "El pronóstico falló.";
+        done((cfg.winMessages || [])[winner] || "¡Qué partida!");
       }
     };
     cfg.prediction ? predict() : board();

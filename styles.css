@@ -140,8 +140,18 @@ main { flex: 1; width: 100%; max-width: 1080px; margin: 0 auto; padding: 8px 20p
   .home__text { justify-items: start; text-align: left; }
 }
 
+.home__art--photo { width: min(64vw, 270px); aspect-ratio: 736 / 872; overflow: hidden; border: 3px solid var(--ink); border-radius: 22px 16px 24px 14px; transform: rotate(1.2deg); }
+.screen--cover { display: grid; place-items: center; }
+.cover { display: grid; justify-items: center; gap: 22px; width: 100%; max-width: 420px; padding: 12px; background: none; border: 0; cursor: pointer; }
+.cover__art { display: block; width: min(76vw, 320px); aspect-ratio: 7 / 6; overflow: hidden; background: #fff; border: 3px solid var(--ink); border-radius: 22px 16px 24px 14px; }
+.cover__text { font: 400 2.25rem/1.1 "Gochi Hand", cursive; text-wrap: balance; }
+
 /* ---------- 5. Map: ticket, pressed page, cartridge, envelope ---------- */
 .map__head { display: grid; gap: 18px; margin-bottom: 28px; }
+.has-backdrop::before { content: ""; position: fixed; inset: 0; z-index: -1; background: var(--backdrop) 46% 100% / cover no-repeat; }
+.has-backdrop .map__head { padding: 20px 22px; background: rgb(255 252 244 / .93); border-radius: 20px 14px 22px 16px; }
+.has-backdrop .topbar__sound { background: rgb(255 252 244 / .93); }
+.has-backdrop .footer { padding-top: 150px; }   /* leaves the bottom of the landscape in view */
 .map__head p { margin-top: 6px; }
 .map__progress { justify-self: start; }
 .screen--map > .center { margin-bottom: 32px; }
@@ -150,7 +160,7 @@ main { flex: 1; width: 100%; max-width: 1080px; margin: 0 auto; padding: 8px 20p
 /* stitched thread that joins one keepsake with the next */
 .keepsake:not(:last-child)::after { content: ""; position: absolute; left: 50%; top: 100%; height: 52px; border-left: 4px dashed #C98A56; }
 .keepsake__shape { background: var(--card); overflow: hidden; }
-.keepsake__scene { position: relative; aspect-ratio: 16 / 8; overflow: hidden; }
+.keepsake__scene { position: relative; aspect-ratio: 16 / 9; overflow: hidden; }
 .keepsake__body { display: grid; gap: 10px; padding: 18px 22px 24px; }
 .keepsake__top { display: flex; justify-content: space-between; gap: 12px; color: var(--soft); font-weight: 650; }
 .status { display: inline-flex; align-items: center; gap: 4px; }
@@ -201,6 +211,7 @@ main { flex: 1; width: 100%; max-width: 1080px; margin: 0 auto; padding: 8px 20p
 }
 .screen--celebrate { display: grid; gap: 18px; justify-items: center; align-content: center; text-align: center; }
 .celebrate__art { position: relative; width: min(56vw, 240px); animation: hop .5s ease-out 3; transform-origin: bottom; }
+.celebrate__art--photo { aspect-ratio: 1; overflow: hidden; background: #fff; border: 3px solid var(--accent); border-radius: 26px 20px 28px 18px; }
 .earned { display: flex; align-items: center; gap: 16px; text-align: left; padding: 12px 20px; border: 2.5px dashed color-mix(in srgb, var(--ink) 45%, transparent); border-radius: 18px; }
 .earned p { max-width: 14em; }
 
@@ -227,7 +238,7 @@ main { flex: 1; width: 100%; max-width: 1080px; margin: 0 auto; padding: 8px 20p
 .quiz-photo { aspect-ratio: 4 / 3; overflow: hidden; border-radius: 14px; background: var(--tint); }
 
 .jungle { --x: 50%; --y: 45%; position: relative; aspect-ratio: 5 / 6; max-height: 66vh; width: 100%; overflow: hidden; border-radius: 20px; border: 3px solid var(--accent); touch-action: none; user-select: none; cursor: none; }
-.jungle > svg.art { position: absolute; inset: 0; }
+.jungle__scene { position: absolute; inset: 0; }
 .jungle__dark { position: absolute; inset: 0; pointer-events: none; transition: opacity .8s;
   background: radial-gradient(circle 105px at var(--x) var(--y), rgb(255 224 140 / .14) 0 45%, rgb(5 14 12 / .55) 75%, rgb(5 14 12 / .965) 100%); }
 .is-lit .jungle__dark { opacity: 0; }
@@ -249,6 +260,14 @@ main { flex: 1; width: 100%; max-width: 1080px; margin: 0 auto; padding: 8px 20p
 .duel__side .icon { width: 60px; height: 60px; }
 .duel__side.is-picked { border-color: var(--accent); }
 .duel__side:disabled:not(.is-picked) { opacity: .5; }
+.duel { transition: grid-template-columns .35s cubic-bezier(.3, 1.4, .5, 1); }
+.duel__side { min-width: 0; overflow: hidden; }
+.duel__side b { font-size: calc(1em * var(--grow, 1)); }
+.duel__side .icon { flex: none; scale: var(--grow, 1); }
+.duel__side.is-everything { position: fixed; inset: 0; z-index: 48; width: 100%; height: 100%; min-height: 0; gap: 60px; border-radius: 0; background: var(--accent); color: var(--on-accent); animation: pop .35s ease-out; }
+.is-everything b { font: 400 clamp(4rem, 24vw, 10rem)/1 "Gochi Hand", cursive; }
+.is-everything .icon { width: 130px; height: 130px; scale: 1; }
+.no-scroll { overflow: hidden; }
 .big-count { font: 400 clamp(3.5rem, 17vw, 6.5rem)/1 "Gochi Hand", cursive; color: var(--accent); }
 
 .photos { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
@@ -287,6 +306,7 @@ button.polaroid { cursor: pointer; }
 .controls button:active { transform: translateY(2px); }
 .flip { transform: scaleX(-1); }
 
+.versus-photo { aspect-ratio: 16 / 9; overflow: hidden; border: 3px solid var(--ink); border-radius: 18px 12px 20px 14px; }
 .challenge--versus h3 { text-align: center; }
 .scoreboard { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
 .player { display: grid; justify-items: center; align-content: start; gap: 14px; padding: 20px 10px; background: var(--card); border: 3px solid transparent; border-radius: 22px; overflow-wrap: anywhere; text-align: center; }

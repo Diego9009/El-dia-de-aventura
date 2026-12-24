@@ -102,6 +102,7 @@
      3. NAVIGATION: every screen has an address (#/map, #/chapter/2...)
      ======================================================================== */
   const go = (hash) => { location.hash === hash ? render() : (location.hash = hash); };
+  let held = "";           // address she can't leave for now (see kit.hold)
   let cleanup = null;      // stops timers of the current challenge
   let previewing = 0;      // gift opened from the admin panel
   let justUnlocked = 0;    // chapter whose card is celebrated on the map
@@ -137,7 +138,15 @@
   const wait = (ms) => new Promise((r) => setTimeout(r, ms));
   let currentTheme = "paper";
 
+  /** Loops the song that config.js gives to this screen. */
+  let asked = false;       // did the new screen choose a song?
+  const playSong = (path) => { asked = true; Sound.music(path, C.audio.volume); };
+  const song = (screen) => playSong((C.audio.music || {})[screen]);
+
   async function render() {
+    // Back button while a challenge holds her: stay exactly where she was.
+    if (held && location.hash !== held) return history.pushState(null, "", held);
+    held = "";
     const id = ++renderId;
     const next = route();
     const wipe = document.getElementById("wipe");
@@ -157,8 +166,11 @@
     back.href = next.back || "#/map";
     back.innerHTML = `${Art.icon("back")}<span>${next.back === "#/admin" ? "Admin" : next.back === "#/" ? "Inicio" : "Mapa"}</span>`;
     view.className = "";
+    document.body.style.removeProperty("--backdrop");
     window.scrollTo(0, 0);
+    asked = false;
     next.draw();
+    if (!asked) playSong("");
     view.focus({ preventScroll: true });
     document.querySelector("meta[name=theme-color]").content =
       getComputedStyle(document.body).getPropertyValue("--paper").trim();
@@ -180,9 +192,24 @@
      ======================================================================== */
 
   /* ---------- Home ---------- */
+  let coverSeen = false;
+  /** Phones block music until the first touch, so she opens the page with one. */
+  function drawCover() {
+    const c = C.home.cover;
+    paint("cover", `
+      <button type="button" class="cover">
+        <span class="cover__art">${picture(c.image, "", Art.gift())}</span>
+        <span class="cover__text">${text(c.text)}</span>
+        <span class="btn btn--big">${text(c.button)}</span>
+      </button>`);
+    on(".cover", () => { coverSeen = true; drawHome(); view.focus({ preventScroll: true }); });
+  }
+
   function drawHome() {
+    song("home");
+    if (C.home.cover && state.sound && !coverSeen) return drawCover();
     paint("home", `
-      <div class="home__art">
+      <div class="home__art ${C.home.image ? "home__art--photo" : ""}">
         ${C.home.image ? picture(C.home.image, "", Art.puppy("wave")) : Art.puppy("wave") + Art.ladybug()}
       </div>
       <div class="home__text">
@@ -198,6 +225,11 @@
 
   /* ---------- Map: the four keepsakes ---------- */
   function drawMap() {
+    song("map");
+    if (C.map.background) {
+      document.body.classList.add("has-backdrop");
+      document.body.style.setProperty("--backdrop", `url("${encodeURI(new URL(C.map.background, document.baseURI).href)}")`);
+    }
     const doneCount = state.completed.length, all = isDone(total);
     const cards = C.chapters.map((ch, i) => {
       const n = i + 1, st = status(n), steps = ch.challenges.length, at = st === "completed" ? steps : stepOf(n);
@@ -301,6 +333,7 @@
     cleanup = null;
     const ch = chapter(n), at = stepOf(n), cfg = ch.challenges[at];
     if (!cfg) return celebrate(n);
+    playSong(cfg.music);
 
     paint("challenge", `
       <header class="challenge__head">
@@ -321,7 +354,7 @@
       if (last) complete(n); else { state.step[n] = at + 1; save(); }
       const next = () => { last ? celebrate(n) : drawChallenge(n); window.scrollTo(0, 0); };
       if (message === null) return next();
-      Sound.play("win");
+      if (!Sound.busy) Sound.play("win");
       view.querySelector(".meter").children[at].classList.add("is-on", "is-new");
       success.innerHTML = `<p>${text(message || "¡Reto superado!")}</p><button type="button" class="btn">${last ? "Terminar el capítulo" : "Siguiente reto"}</button>`;
       const btn = success.querySelector("button");
@@ -331,16 +364,17 @@
     };
     const run = Challenges[cfg.type];
     if (!run) { root.innerHTML = `<p class="note">Este reto está en preparación.</p>`; console.warn("Unknown challenge type:", cfg.type); return done("Seguimos adelante."); }
-    cleanup = run(root, cfg, done, { text, plain, cap, picture, letters, chapters: () => C.chapters.filter((_, i) => i + 1 < n) }) || null;
+    cleanup = run(root, cfg, done, { text, plain, cap, picture, letters, hold: (on) => { held = on ? location.hash : ""; }, chapters: () => C.chapters.filter((_, i) => i + 1 < n) }) || null;
     view.querySelector("h1").focus({ preventScroll: true });
   }
 
   function celebrate(n) {
     if (cleanup) cleanup();
     cleanup = null;
-    const ch = chapter(n);
+    const ch = chapter(n), art = ch.celebrationImage || C.celebrationImage;
+    song("celebrate");
     paint("celebrate", `
-      <div class="celebrate__art">${C.celebrationImage ? picture(C.celebrationImage, "", Art.puppy("cheer")) : Art.puppy("cheer") + Art.ladybug()}</div>
+      <div class="celebrate__art ${art ? "celebrate__art--photo" : ""}">${art ? picture(art, "", Art.puppy("cheer")) : Art.puppy("cheer") + Art.ladybug()}</div>
       <h1 tabindex="-1">¡Capítulo ${n} completado!</h1>
       <p class="lead">${text(ch.celebration)}</p>
       ${ch.letter ? `<div class="earned"><div class="letters"><span>${text(ch.letter)}</span></div><p>Ganaste una letra. Guárdala para el final.</p></div>` : ""}
@@ -352,6 +386,7 @@
 
   /* ---------- Gift reveal: one component for every reward ---------- */
   function drawGift(n) {
+    song("gift");
     const ch = chapter(n), gift = ch.gift, preview = previewing === n;
     const ticket = gift.style === "ticket";
     if (!preview && state.opened.includes(n)) return revealed(false);
@@ -411,9 +446,10 @@
   /* ---------- Ending and letter ---------- */
   function drawEnding() {
     const e = C.ending;
+    song("ending");
     paint("ending", `
       <div class="ending__sky">${heartOfStars()}
-        <div class="ending__art">${C.celebrationImage ? picture(C.celebrationImage, "", Art.puppy("cheer")) : Art.puppy("wave") + Art.ladybug()}</div></div>
+        <div class="ending__art">${e.art ? picture(e.art, "", Art.puppy("wave")) : Art.puppy("wave") + Art.ladybug()}</div></div>
       <h1>${text(e.headline)}</h1>
       <article class="letter">
         <p class="letter__hello">${text(e.letterGreeting)}</p>
@@ -524,16 +560,15 @@
   async function review() {
     const out = [], images = [];
     const img = (src, where) => { if (src) images.push([src, where]); };
-    if (C.people.him === "tu novio") out.push("Write your name in people.him.");
     if (location.protocol === "file:") out.push("You are opening the file directly. QR codes only work once the site is online.");
-    img(C.home.image, "home.image"); img(C.celebrationImage, "celebrationImage"); img(C.ending.photo, "ending.photo");
+    img(C.home.image, "home.image"); img(C.home.cover && C.home.cover.image, "home.cover"); img(C.map.background, "map.background"); img(C.ending.art, "ending.art"); img(C.celebrationImage, "celebrationImage"); img(C.ending.photo, "ending.photo");
     C.ending.photos.forEach((p) => img(p, "ending.photos"));
     Object.entries(C.secrets).forEach(([k, s]) => img(s.image, "secrets." + k));
     C.chapters.forEach((ch, i) => {
       const at = `Chapter ${i + 1}`;
-      img(ch.image, at + " image"); img(ch.gift.photo, at + " gift photo"); img(ch.recap && ch.recap.photo, at + " recap photo");
+      img(ch.image, at + " image"); img(ch.celebrationImage, at + " celebrationImage"); img(ch.gift.photo, at + " gift photo"); img(ch.recap && ch.recap.photo, at + " recap photo");
       if (["Tu regalo sorpresa", "La última sorpresa"].includes(ch.gift.name)) out.push(`${at}: the gift still has its temporary name.`);
-      if (!ch.gift.photo) out.push(`${at}: no gift photo yet (a drawing is shown).`);
+      if (!ch.gift.photo && ch.gift.style !== "ticket") out.push(`${at}: no gift photo yet (a drawing is shown).`);
       if (ch.gift.qr && ch.gift.qr.url.startsWith("#/secret/") && !Object.hasOwn(C.secrets, ch.gift.qr.url.slice(9))) out.push(`${at}: the QR points to a hidden message that doesn't exist.`);
       ch.challenges.forEach((c, j) => {
         const where = `${at}, challenge ${j + 1}`;
@@ -542,6 +577,7 @@
           if (q.answer !== "any" && !q.options.includes(q.answer)) out.push(`${where}, question ${k + 1}: the answer doesn't match any option, so it can't be solved.`);
           img(q.image, where); (q.clues || []).filter((x) => /[/.]/.test(x)).forEach((x) => img(x, where));
         });
+        img(c.image, where);
         (c.pairs || []).forEach((p) => img(p.image, where));
         if (c.type === "match" && c.pairs.some((p) => !p.image)) out.push(`${where}: some photos are still drawings.`);
       });
@@ -561,13 +597,14 @@
   const soundBtn = document.getElementById("sound");
   function setSound(enabled) {
     state.sound = enabled;
-    Sound.setEnabled(enabled, C.audio.music);
+    Sound.setEnabled(enabled);
     soundBtn.innerHTML = Art.icon(enabled ? "soundOn" : "soundOff");
     soundBtn.setAttribute("aria-pressed", enabled);
     soundBtn.setAttribute("aria-label", "Sonido");
     soundBtn.title = enabled ? "Silenciar" : "Activar sonido";
   }
   soundBtn.onclick = () => { setSound(!state.sound); save(); Sound.play("good"); };
+  Sound.addClips(C.audio.clips);
   setSound(state.sound);
 
   const paw = document.getElementById("paw");
