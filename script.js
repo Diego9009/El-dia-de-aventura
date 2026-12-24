@@ -61,6 +61,7 @@
     opened: [],        // gifts already unwrapped
     codes: [],         // chapters whose start code was entered
     step: {},          // chapter number -> current challenge
+    early: false,      // opened before time from the admin panel
     sound: !!C.audio.startEnabled
   });
   let storageWorks = true;
@@ -112,8 +113,9 @@
     const [name = "", arg = "", extra = ""] = location.hash.replace(/^#\/?/, "").split("/").map((s) => { try { return decodeURIComponent(s); } catch (e) { return s; } });
     const n = Number(arg), valid = Number.isInteger(n) && n >= 1 && n <= total;
     if (name !== "gift") previewing = 0;
-    if (name === "map") return { theme: "paper", draw: drawMap };
     if (name === "admin") return { theme: "paper", draw: drawAdmin, back: "#/map" };
+    if (timeLeft() > 0 && !state.early && !(name === "gift" && previewing === n)) return { theme: "stars", draw: drawCountdown };
+    if (name === "map") return { theme: "paper", draw: drawMap };
     if (name === "secret") return { theme: "stars", draw: () => drawSecret(arg), back: state.started ? "#/map" : "#/" };
     if (name === "chapter" && valid) {
       if (status(n) === "locked") return blocked(n);
@@ -190,6 +192,34 @@
   /* ==========================================================================
      4. SCREENS
      ======================================================================== */
+
+  /* ---------- Countdown until the opening time ---------- */
+  const opensAt = Date.parse((C.opening || {}).at || "");
+  function timeLeft() { return opensAt ? opensAt - Date.now() : 0; }   // no date = already open
+
+  function drawCountdown() {
+    const o = C.opening, sameDay = new Date().toDateString() === new Date(opensAt).toDateString();
+    document.body.classList.add("is-waiting");
+    paint("countdown", `
+      <div class="countdown__art">${picture(o.image, "", Art.gift())}</div>
+      <h1>${text(o.title)}</h1>
+      <p class="lead">${text(sameDay ? o.messageToday : o.message)}</p>
+      <div class="countdown" role="timer" aria-live="off"></div>
+      <p class="note">${text(o.note)}</p>`);
+    const box = view.querySelector(".countdown");
+    const tick = () => {
+      const left = Math.ceil(timeLeft() / 1000);
+      // Loading again also brings any last-minute change to the site.
+      if (left <= 0) { clearInterval(timer); location.reload(); return; }
+      const days = Math.floor(left / 86400);
+      const parts = [[Math.floor(left / 3600) % 24, "horas"], [Math.floor(left / 60) % 60, "minutos"], [left % 60, "segundos"]];
+      if (days) parts.unshift([days, days === 1 ? "día" : "días"]);
+      box.innerHTML = parts.map(([n, label]) => `<div><b>${String(n).padStart(2, "0")}</b><span>${label}</span></div>`).join("");
+    };
+    const timer = setInterval(tick, 1000);
+    tick();
+    cleanup = () => clearInterval(timer);
+  }
 
   /* ---------- Home ---------- */
   let coverSeen = false;
@@ -496,6 +526,9 @@
     paint("admin", `
       <h1>Admin panel</h1>
       <p>Everything here changes only this browser on this device.${storageWorks ? "" : " <b>Warning: this browser is blocking storage, so progress will be lost when the page closes. Leave private mode.</b>"}</p>
+      ${timeLeft() > 0 ? `<section><h2>Opening time</h2>
+        <p>${state.early ? "This device is open early. Everyone else still sees the countdown." : "The site is showing the countdown until " + new Date(opensAt).toLocaleString("en-US", { dateStyle: "long", timeStyle: "short" }) + "."}</p>
+        <button type="button" class="btn btn--small" data-early>${state.early ? "Show the countdown again" : "Open early on this device"}</button></section>` : ""}
       <section><h2>Chapters</h2>
         ${C.chapters.map((ch, i) => { const n = i + 1, st = status(n); return `
           <div class="admin-row"><h3>${n}. ${text(ch.title)}</h3><p>${stamp[st]}${st === "available" ? `, challenge ${stepOf(n) + 1} of ${ch.challenges.length}` : ""}</p>
@@ -517,6 +550,7 @@
         <button type="button" class="btn btn--danger" data-reset>Reset the entire adventure</button></section>
       <p><a class="btn btn--quiet" href="#/map">Back to the adventure</a></p>`);
 
+    on("[data-early]", () => { state.early = !state.early; save(); drawAdmin(); toast("Saved"); });
     on("[data-act]", (b) => {
       const n = Number(b.dataset.n);
       const act = {
@@ -561,7 +595,7 @@
     const out = [], images = [];
     const img = (src, where) => { if (src) images.push([src, where]); };
     if (location.protocol === "file:") out.push("You are opening the file directly. QR codes only work once the site is online.");
-    img(C.home.image, "home.image"); img(C.home.cover && C.home.cover.image, "home.cover"); img(C.map.background, "map.background"); img(C.ending.art, "ending.art"); img(C.celebrationImage, "celebrationImage"); img(C.ending.photo, "ending.photo");
+    img(C.home.image, "home.image"); img(C.home.cover && C.home.cover.image, "home.cover"); img(C.map.background, "map.background"); img(C.opening && C.opening.image, "opening.image"); img(C.ending.art, "ending.art"); img(C.celebrationImage, "celebrationImage"); img(C.ending.photo, "ending.photo");
     C.ending.photos.forEach((p) => img(p, "ending.photos"));
     Object.entries(C.secrets).forEach(([k, s]) => img(s.image, "secrets." + k));
     C.chapters.forEach((ch, i) => {

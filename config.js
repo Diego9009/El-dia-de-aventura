@@ -22,6 +22,19 @@ window.ADVENTURE = {
     him: "tu novio"         // how you appear in the texts
   },
 
+  /* ---------- OPENING TIME ----------------------------------------------
+     Before this moment every page shows a countdown. -06:00 is Monterrey time.
+     at: "" opens the site right away. To test it earlier on your own phone,
+     add #/admin to the address and tap "Open early on this device". */
+  opening: {
+    at: "2026-12-25T09:00:00-06:00",
+    image: "assets/snoopy/espera.jpg",
+    title: "Todavía no, princesa",
+    message: "Tu sorpresa se abre mañana, 25 de diciembre, a las 9:00 a.m.",
+    messageToday: "Tu sorpresa se abre hoy a las 9:00 a.m. Ya casi.",
+    note: "Guarda bien este código: mañana lo vas a necesitar."
+  },
+
   /* ---------- 2. HOME PAGE ---------------------------------------------- */
   home: {
     // First screen: phones only allow music after a touch, so she opens this.

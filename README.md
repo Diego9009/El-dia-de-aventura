@@ -114,6 +114,12 @@ can't scan her own screen, so there is always a button that opens the same link.
 To make codes to print and hide, use **Make a QR code** in the admin panel,
 **on the published site**: a code made on your computer points to your computer.
 
+### Opening time
+
+`opening.at` in `config.js` keeps the whole site behind a countdown until that
+moment. It uses the clock of each phone. To look inside earlier, add `#/admin` to the address and tap
+**Open early on this device**. `at: ""` removes the countdown.
+
 ## 3. The admin panel
 
 Open it either way:
