@@ -373,12 +373,12 @@ window.ADVENTURE = {
     photoCaption: "Tú y yo",
     letterGreeting: "Para ti, princesa:",
     letter: [                             // one line = one paragraph
-      "Hoy te hice buscar objetos en la oscuridad, adivinar palabras y perseguir corazones. La verdad es que solo quería una excusa para pasar el día entero contigo.",
-      "Los regalos se pueden envolver. Lo que siento cuando te veo reír, no. Por eso quise dártelo así, en pedacitos, a lo largo de un día que fuera solo nuestro.",
-      "Gracias por jugar, por tu paciencia y por hacer que lo cotidiano se sienta como una aventura.",
-      "Que vengan muchos capítulos más."
+      "Hoy te hice buscar cosas en la oscuridad, adivinar palabras y jugar con mi corazón (corazones). La verdad es que solo quería una excusa para pasar tooodo el día contigo.",
+      "Los regalos se pueden envolver (y se batalla para envolver). Lo que siento cuando te veo reír, no. Por eso quise dártelo así, en pedacitos, a lo largo de un día que fuera solo nuestro.",
+      "Gracias por jugar, por tu paciencia y por hacer que lo cotidiano se sienta como nuevo y refrescante.",
+      "Espero poder seguirte acompañando en tus cumpleaños, tus risas, lamentos y todo lo que involucra estar contigo. Gracias por ser tú."
     ],
-    signature: "Con todo mi amor, {him}",
+    signature: "Feliz cumpleaños, princesa.\nCon todo mi cariño y amor, {him}.",   // \n = new line
     photos: ["assets/snoopy/noche.jpg", "assets/snoopy/paisaje.jpg", "assets/snoopy/carta.jpg"]
   },
 
