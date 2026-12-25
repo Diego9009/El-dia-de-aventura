@@ -150,8 +150,8 @@ window.ADVENTURE = {
       gift: {
         style: "gift",
         wrapped: "Este regalo huele a primavera.",
-        name: "Tulipanes LEGO",
-        message: "Flores que no se marchitan, para armar juntos pieza por pieza.",
+        name: "¡Es sorpresa!",
+        message: "Sigue la pista para descubrir qué es.",
         photo: "assets/snoopy/tulipanes.jpg",
         clue: "Pregúntame qué tienes escondido en la cajuela.",
         qr: null                          // or { url: "...", caption: "...", linkLabel: "..." }
@@ -321,7 +321,7 @@ window.ADVENTURE = {
       gift: {
         style: "gift",
         wrapped: "Este cofre tiene tu nombre en la tapa.",
-        name: "Pila portátil",
+        name: "¡Es sorpresa!",
         message: "Porque contigo hasta perder es divertido.",
         photo: "assets/snoopy/viendo-celular.jpg",
         clue: "Cierra los ojos y extiende las manos.",
@@ -379,6 +379,67 @@ window.ADVENTURE = {
       recap: { text: "", photo: "" }
     }
   ],
+
+  /* ---------- OPTIONAL SIDE QUEST -----------------------------------------
+     Works like a chapter but it isn't needed to finish. It shows up on the map
+     when chapter "after" is completed and closes when chapter "before" begins.
+     If she finishes it, the coupon stays on the map. sideQuest: null removes it. */
+  sideQuest: {
+    after: 2,
+    before: 3,
+    theme: "snack",
+    title: "Antojo desbloqueado",
+    teaser: "Es opcional, pero trae premio. Se cierra en cuanto empieces el capítulo 3.",
+    intro: "Una buena aventurera no juega con el estómago vacío. Son dos retos rápidos y el premio se come.",
+    image: "assets/snoopy/mision-antojo.jpg",
+    celebrationImage: "assets/snoopy/fiesta-regalo.jpg",
+    music: "assets/audio/navidad.m4a",
+    startCode: "",
+    letter: "",
+    challenges: [
+      {
+        type: "thisOrThat",
+        title: "Decisiones difíciles",
+        instructions: "Aquí no hay respuesta incorrecta, pero todo queda registrado.",
+        countdown: 0,
+        rounds: [
+          { question: "¿Qué pide tu antojo hoy?", options: ["Algo dulce", "Algo salado"], reaction: "Anotado. El estómago manda." },
+          { question: "¿Cómo se come mejor?", options: ["Compartiendo", "Cada quien lo suyo"], reaction: "Lo voy a recordar cuando pida papas." },
+          { question: "¿Queda espacio para el postre?", options: ["Siempre", "Obviamente"], reaction: "Esa es la actitud." }
+        ]
+      },
+      {
+        type: "code",
+        title: "El antojo secreto",
+        instructions: "Soy frío, me sirves a tu gusto y SIEMPRE tengo que tener oreo y nuez. ¿Qué soy?",
+        answer: ["YOGUFRUT", "YOGURT", "YOGUR", "YOGHURT", "HELADO", "YOGURT HELADO", "HELADO DE YOGURT", "FROZEN YOGURT", "NIEVE"],
+        hints: ["Te gusta muchísimo.", "Empieza con YOGU…"],
+        success: "¡Eso! Ya casi lo estás saboreando."
+      }
+    ],
+    celebration: "Misión cumplida. Tu estómago también merecía un regalo.",
+    gift: {
+      style: "ticket",
+      wrapped: "Este sobre huele a comida.",
+      name: "Vale por un antojo",
+      message: "Una comida donde tú quieras y/o un helado de Yogufrut. Tú eliges, yo invito.",
+      photo: "",
+      clue: "",
+      ticket: { heading: "Cupón para dos", rows: [["Lugar", "Punto Valle"], ["Elige", "Tú"], ["Invita", "{him}"]] },
+      qr: null,
+      // Names taken from the Punto Valle website on December 25, 2026.
+      directory: {
+        title: "¿Dónde se te antoja?",
+        groups: [
+          { name: "Para comer", places: ["Divina Carne", "Holsteins", "Quincy", "Terrae Trattoria Regia", "The Cheesecake Factory", "Wingstop"] },
+          { name: "Helados, café y postres", places: ["Yogufrut", "Amorino", "Gong Cha", "Moonwalk Cookies", "Nespresso", "Panem", "Santa Clara", "Starbucks Reserve", "Vanilla Sky"] }
+        ],
+        favorite: "Yogufrut",
+        url: "https://puntovalle.com/directorio",
+        linkLabel: "Ver el directorio completo"
+      }
+    }
+  },
 
   /* ---------- 6. ENDING AND LOVE LETTER ----------------------------------- */
   ending: {

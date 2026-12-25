@@ -105,6 +105,11 @@ Chapters and challenges accept `music: "assets/audio/..."`, and a quiz accepts
 
 If you change the final password, change the `letter` of each chapter to match.
 
+### Side quest
+
+`sideQuest` in `config.js` is an optional mission with the same fields as a chapter. It appears
+after chapter `after` and closes when chapter `before` begins. `sideQuest: null` removes it.
+
 ### QR codes
 
 In chapter 2, set `gift.qr.url` to any `https://` address. As delivered it opens

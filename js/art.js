@@ -36,6 +36,7 @@ window.Art = (() => {
     basket: `<path fill="none" d="M14 30C14 4 50 4 50 30"/><path fill="#C98A56" d="M7 29h50l-7 27H14Z"/><path fill="none" d="M10 39h44M13 48h38M24 30l2 25m14-25-2 25"/>`,
     cloud: `<path fill="#7C8BA3" d="M17 44c-13 0-13-17-1-17 0-15 23-17 26-3 15-2 17 20 2 20Z"/><path fill="#F6C652" d="m31 39-8 12h7l-3 10 12-14h-7l4-8Z"/>`,
     /* Interface icons use the colour of the text around them. */
+    icecream: `<path fill="#C98A56" d="m19 34 13 25 13-25Z"/><path fill="none" d="m25 36 13 11m1-11L27 47"/><path fill="#F19BAE" d="M15 34c-4-7 0-12 4-13 0-9 7-13 13-13s13 4 13 13c4 1 8 6 4 13-3 4-7 0-10 2-4 3-8 3-12 0-4-2-9 2-12-2Z"/><circle cx="33" cy="8" r="4" fill="#D9364C"/><path fill="none" stroke="#fff" d="M24 21c1-3 3-5 5-5"/>`,
     lock: `<g stroke="currentColor"><rect x="14" y="29" width="36" height="26" rx="6" fill="none"/><path fill="none" d="M22 29v-8c0-13 20-13 20 0v8"/><path d="M32 39v6"/></g>`,
     check: `<path fill="none" stroke="currentColor" stroke-width="7" d="m13 34 13 13 26-30"/>`,
     back: `<path fill="none" stroke="currentColor" stroke-width="6" d="M37 14 18 32l19 18M19 32h31"/>`,

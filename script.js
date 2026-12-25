@@ -60,6 +60,7 @@
     unlocked: [],      // chapters opened by hand from the admin panel
     opened: [],        // gifts already unwrapped
     codes: [],         // chapters whose start code was entered
+    begun: [],         // chapters she has started
     step: {},          // chapter number -> current challenge
     early: false,      // opened before time from the admin panel
     sound: !!C.audio.startEnabled
@@ -86,9 +87,15 @@
   const drop = (key, n) => { state[key] = state[key].filter((x) => x !== n); };
 
   const isDone = (n) => state.completed.includes(n);
-  const status = (n) =>
-    isDone(n) ? "completed" : n === 1 || isDone(n - 1) || state.unlocked.includes(n) ? "available" : "locked";
-  const chapter = (n) => C.chapters[n - 1];
+  /* The optional side quest uses the word "extra" where chapters use a number. */
+  const SIDE = "extra", Q = C.sideQuest;
+  const hasBegun = (n) => isDone(n) || state.begun.includes(n) || (state.step[n] || 0) > 0;
+  const idOf = (v) => (v === SIDE ? SIDE : Number(v));
+  const nameOf = (n) => (n === SIDE ? "Misión secundaria" : `Capítulo ${n}`);
+  const status = (n) => n === SIDE
+    ? isDone(SIDE) ? "completed" : state.unlocked.includes(SIDE) || (isDone(Q.after) && !hasBegun(Q.before)) ? "available" : "locked"
+    : isDone(n) ? "completed" : n === 1 || isDone(n - 1) || state.unlocked.includes(n) ? "available" : "locked";
+  const chapter = (n) => (n === SIDE ? Q : C.chapters[n - 1]);
   const stepOf = (n) => Math.min(state.step[n] || 0, chapter(n).challenges.length);
   const letters = () => C.chapters.map((ch, i) => (isDone(i + 1) ? ch.letter : ""));
 
@@ -111,7 +118,7 @@
 
   function route() {
     const [name = "", arg = "", extra = ""] = location.hash.replace(/^#\/?/, "").split("/").map((s) => { try { return decodeURIComponent(s); } catch (e) { return s; } });
-    const n = Number(arg), valid = Number.isInteger(n) && n >= 1 && n <= total;
+    const n = idOf(arg), valid = n === SIDE ? !!Q : Number.isInteger(n) && n >= 1 && n <= total;
     if (name !== "gift") previewing = 0;
     if (name === "admin") return { theme: "paper", draw: drawAdmin, back: "#/map" };
     if (timeLeft() > 0 && !state.early && !(name === "gift" && previewing === n)) return { theme: "stars", draw: drawCountdown };
@@ -132,7 +139,8 @@
     return { theme: "paper", draw: drawHome };
   }
   function blocked(n) {
-    toast(status(n) === "locked" ? "Ese capítulo todavía está cerrado." : "Primero hay que terminar ese capítulo.");
+    toast(n === SIDE && status(n) === "locked" ? (hasBegun(Q.before) ? "La misión secundaria ya se cerró." : "Esa misión todavía no aparece.")
+      : status(n) === "locked" ? "Ese capítulo todavía está cerrado." : "Primero hay que terminar ese capítulo.");
     history.replaceState(null, "", "#/map");
     return { theme: "paper", draw: drawMap };
   }
@@ -260,9 +268,9 @@
       document.body.classList.add("has-backdrop");
       document.body.style.setProperty("--backdrop", `url("${encodeURI(new URL(C.map.background, document.baseURI).href)}")`);
     }
-    const doneCount = state.completed.length, all = isDone(total);
-    const cards = C.chapters.map((ch, i) => {
-      const n = i + 1, st = status(n), steps = ch.challenges.length, at = st === "completed" ? steps : stepOf(n);
+    const doneCount = C.chapters.filter((_, i) => isDone(i + 1)).length, all = isDone(total);
+    const card = (n) => {
+      const ch = chapter(n), st = status(n), steps = ch.challenges.length, at = st === "completed" ? steps : stepOf(n);
       const giftWaiting = st === "completed" && !state.opened.includes(n);
       const label = { locked: "Cerrado", available: at ? "En curso" : "Disponible", completed: "Completado" }[st];
       const main =
@@ -271,12 +279,12 @@
         : st === "completed" ? `<a class="btn" href="#/gift/${n}">Ver tu regalo</a><button type="button" class="btn btn--quiet" data-replay="${n}">Repetir</button>`
         : `<a class="btn" href="#/chapter/${n}">${at ? "Continuar" : "Entrar"}</a>`;
       return `
-        <li class="keepsake keepsake--${ch.theme} theme-${ch.theme} is-${st} ${justUnlocked === n ? "is-new" : ""}" id="card-${n}">
+        <li class="keepsake keepsake--${ch.theme} theme-${ch.theme} is-${st} ${n === SIDE ? "" : n % 2 ? "is-odd" : "is-even"} ${justUnlocked === n ? "is-new" : ""}" id="card-${n}">
           <article class="keepsake__shape">
             <div class="keepsake__scene">${picture(ch.image, "", Art.scene(ch.theme))}
               ${st === "locked" ? `<span class="padlock">${Art.icon("lock")}</span>` : ""}</div>
             <div class="keepsake__body">
-              <p class="keepsake__top"><span>Capítulo ${n}</span><span class="status">${st === "completed" ? Art.icon("check") : ""}${label}</span></p>
+              <p class="keepsake__top"><span>${nameOf(n)}</span><span class="status">${st === "completed" ? Art.icon("check") : ""}${label}</span></p>
               <h2>${text(ch.title)}</h2>
               <p>${text(ch.teaser)}</p>
               ${meter(ch.theme, at, steps)}
@@ -284,7 +292,9 @@
             </div>
           </article>
         </li>`;
-    }).join("");
+    };
+    const cards = C.chapters.map((_, i) =>
+      card(i + 1) + (Q && i + 1 === Q.after && status(SIDE) !== "locked" ? card(SIDE) : "")).join("");
 
     paint("map", `
       <header class="map__head">
@@ -319,7 +329,7 @@
 
   /** Progress drawn with something from each chapter's world. */
   function meter(theme, at, steps) {
-    const shape = { cinema: "ticket", flowers: "flower", arcade: "pad", stars: "star" }[theme] || "heart";
+    const shape = { cinema: "ticket", flowers: "flower", arcade: "pad", stars: "star", snack: "icecream" }[theme] || "heart";
     return `<div class="meter" role="img" aria-label="${at} de ${steps} retos completados">${Array.from({ length: steps }, (_, i) => `<span class="${i < at ? "is-on" : ""}">${Art.icon(shape)}</span>`).join("")}</div>`;
   }
 
@@ -340,16 +350,17 @@
     paint("intro", `
       <div class="intro__scene">${picture(ch.image, "", Art.scene(ch.theme))}</div>
       <div class="intro__text">
-        <p class="keepsake__top"><span>Capítulo ${n}</span></p>
+        <p class="keepsake__top"><span>${nameOf(n)}</span></p>
         <h1>${text(ch.title)}</h1>
         <p class="lead">${text(ch.intro)}</p>
+        ${Q && n === Q.before && status(SIDE) === "available" ? `<p class="last-call">Si empiezas este capítulo, se cierra la misión secundaria. <a href="#/chapter/${SIDE}">Ir a la misión</a></p>` : ""}
         ${needsCode ? `
           <form class="secret-form" autocomplete="off"><label for="start-code">Pídele a ${text(C.people.him)} la palabra para empezar</label>
           <input id="start-code" type="text" autocapitalize="none" autocomplete="off" spellcheck="false"><button class="btn">Empezar</button></form>
           <p class="feedback" role="status"></p>`
-        : `<button type="button" class="btn btn--big" data-begin>Empezar el capítulo</button>`}
+        : `<button type="button" class="btn btn--big" data-begin>${n === SIDE ? "Empezar la misión" : "Empezar el capítulo"}</button>`}
       </div>`);
-    const begin = () => { Sound.play("open"); drawChallenge(n); window.scrollTo(0, 0); };
+    const begin = () => { add("begun", n); save(); Sound.play("open"); drawChallenge(n); window.scrollTo(0, 0); };
     on("[data-begin]", begin);
     const form = view.querySelector("form");
     if (form) form.onsubmit = (e) => {
@@ -387,7 +398,7 @@
       if (message === null) return next();
       if (!Sound.busy) Sound.play("win");
       view.querySelector(".meter").children[at].classList.add("is-on", "is-new");
-      success.innerHTML = `<p>${text(message || "¡Reto superado!")}</p><button type="button" class="btn">${last ? "Terminar el capítulo" : "Siguiente reto"}</button>`;
+      success.innerHTML = `<p>${text(message || "¡Reto superado!")}</p><button type="button" class="btn">${last ? (n === SIDE ? "Terminar la misión" : "Terminar el capítulo") : "Siguiente reto"}</button>`;
       const btn = success.querySelector("button");
       btn.onclick = next;
       btn.focus({ preventScroll: true });
@@ -406,13 +417,21 @@
     song("celebrate");
     paint("celebrate", `
       <div class="celebrate__art ${art ? "celebrate__art--photo" : ""}">${art ? picture(art, "", Art.puppy("cheer")) : Art.puppy("cheer") + Art.ladybug()}</div>
-      <h1 tabindex="-1">¡Capítulo ${n} completado!</h1>
+      <h1 tabindex="-1">¡${nameOf(n)} ${n === SIDE ? "completada" : "completado"}!</h1>
       <p class="lead">${text(ch.celebration)}</p>
       ${ch.letter ? `<div class="earned"><div class="letters"><span>${text(ch.letter)}</span></div><p>Ganaste una letra. Guárdala para el final.</p></div>` : ""}
       <a class="btn btn--big" href="#/gift/${n}">Ver tu recompensa</a>`);
     Confetti.burst(ch.theme);
     Sound.play("win");
     view.querySelector("h1").focus({ preventScroll: true });
+  }
+
+  /** Places to choose from, printed on a coupon. */
+  function directory(d) {
+    const url = QR.resolve(d.url || "");
+    return `<div class="directory"><h2>${text(d.title)}</h2>
+      ${d.groups.map((g) => `<h3>${text(g.name)}</h3><ul>${g.places.map((p) => `<li class="${p === d.favorite ? "is-favorite" : ""}">${p === d.favorite ? Art.icon("heart") : ""}${text(p)}</li>`).join("")}</ul>`).join("")}
+      ${url ? `<a class="btn btn--second" href="${text(url)}" target="_blank" rel="noopener">${text(d.linkLabel || "Ver directorio")}</a>` : ""}</div>`;
   }
 
   /* ---------- Gift reveal: one component for every reward ---------- */
@@ -425,7 +444,7 @@
     const need = 3;
     const asks = ["Tócalo tres veces para abrirlo", "Otra vez…", "Una más…"];
     paint("gift", `
-      <h1 tabindex="-1">Capítulo ${n}: tu recompensa</h1>
+      <h1 tabindex="-1">${nameOf(n)}: tu recompensa</h1>
       <p class="lead">${text(gift.wrapped)}</p>
       <button type="button" class="wrapped" aria-label="Abrir el regalo">${ticket ? Art.icon("envelope", "big-envelope") : Art.gift()}</button>
       <p class="feedback" role="status">${asks[0]}</p>`);
@@ -443,19 +462,21 @@
     function revealed(party) {
       if (!preview) { add("opened", n); save(); }
       const last = n === total;
+      // The side quest has just appeared: that is what she sees first.
+      const upNext = Q && n === Q.after && status(SIDE) === "available" ? SIDE : n === SIDE ? 0 : n + 1;
       const next = preview ? `<a class="btn btn--big" href="#/admin">Volver al panel</a>`
         : last ? `<a class="btn btn--big" href="#/ending">${text(C.ending.openButton)}</a>`
-        : `<button type="button" class="btn btn--big" data-next>${isDone(n + 1) || !party ? "Volver al mapa" : `Descubrir el capítulo ${n + 1}`}</button>`;
+        : `<button type="button" class="btn btn--big" data-next>${n === SIDE || isDone(n + 1) || !party ? "Volver al mapa" : upNext === SIDE ? "Descubrir qué sigue" : `Descubrir el capítulo ${n + 1}`}</button>`;
       const t = gift.ticket || {};
       const body = ticket ? `
         <article class="cinema-ticket ${party ? "is-arriving" : ""}">
           <div class="cinema-ticket__main">
             ${gift.photo ? `<div class="gift-photo">${picture(gift.photo, gift.name, Art.scene("cinema"))}</div>` : ""}
-            <p>Boleto para dos</p><h1 tabindex="-1">${text(gift.name)}</h1>
+            <p>${text(t.heading || "Boleto para dos")}</p><h1 tabindex="-1">${text(gift.name)}</h1>
             <p class="cinema-ticket__msg">${text(gift.message)}</p>
-            <dl><div><dt>Lugar</dt><dd>${text(t.place)}</dd></div><div><dt>Día</dt><dd>${text(t.date)}</dd></div><div><dt>Asiento</dt><dd>${text(t.seat)}</dd></div></dl>
+            <dl>${(t.rows || [["Lugar", t.place], ["Día", t.date], ["Asiento", t.seat]]).map(([k, v]) => `<div><dt>${text(k)}</dt><dd>${text(v)}</dd></div>`).join("")}</dl>
           </div>
-          <div class="cinema-ticket__stub"><div data-qr></div></div>
+          <div class="cinema-ticket__stub">${gift.directory ? directory(gift.directory) : ""}<div data-qr></div></div>
         </article>` : `
         <article class="gift-card ${party ? "is-arriving" : ""}">
           <div class="gift-photo">${picture(gift.photo, gift.name, Art.gift())}</div>
@@ -468,7 +489,7 @@
         ${next}`);
       const qr = view.querySelector("[data-qr]");
       if (qr) gift.qr ? QR.mount(qr, { url: gift.qr.url, caption: plain(gift.qr.caption), linkLabel: plain(gift.qr.linkLabel), fileName: "capitulo-" + n }) : qr.remove();
-      on("[data-next]", () => { justUnlocked = party && !isDone(n + 1) ? n + 1 : 0; go("#/map"); });
+      on("[data-next]", () => { justUnlocked = party && upNext && !isDone(upNext) ? upNext : 0; go("#/map"); });
       if (party) { Confetti.burst(ch.theme, 80); view.querySelector("h1").focus({ preventScroll: true }); }
       window.scrollTo(0, 0);
     }
@@ -531,8 +552,8 @@
         <p>${state.early ? "This device is open early. Everyone else still sees the countdown." : "The site is showing the countdown until " + new Date(opensAt).toLocaleString("en-US", { dateStyle: "long", timeStyle: "short" }) + "."}</p>
         <button type="button" class="btn btn--small" data-early>${state.early ? "Show the countdown again" : "Open early on this device"}</button></section>` : ""}
       <section><h2>Chapters</h2>
-        ${C.chapters.map((ch, i) => { const n = i + 1, st = status(n); return `
-          <div class="admin-row"><h3>${n}. ${text(ch.title)}</h3><p>${stamp[st]}${st === "available" ? `, challenge ${stepOf(n) + 1} of ${ch.challenges.length}` : ""}</p>
+        ${C.chapters.map((_, i) => i + 1).concat(Q ? SIDE : []).map((n) => { const ch = chapter(n), st = status(n); return `
+          <div class="admin-row"><h3>${n === SIDE ? "Side quest" : n}. ${text(ch.title)}</h3><p>${stamp[st]}${st === "available" ? `, challenge ${stepOf(n) + 1} of ${ch.challenges.length}` : ""}</p>
             <div class="row">
               ${st === "locked" ? `<button type="button" class="btn btn--small" data-act="unlock" data-n="${n}">Unlock</button>` : ""}
               ${st === "available" ? `<button type="button" class="btn btn--small" data-act="skip" data-n="${n}">Skip current challenge</button>` : ""}
@@ -553,12 +574,12 @@
 
     on("[data-early]", () => { state.early = !state.early; save(); drawAdmin(); toast("Saved"); });
     on("[data-act]", (b) => {
-      const n = Number(b.dataset.n);
+      const n = idOf(b.dataset.n);
       const act = {
         unlock: () => add("unlocked", n),
         skip: () => { const s = stepOf(n) + 1; if (s >= chapter(n).challenges.length) complete(n); else state.step[n] = s; },
         complete: () => complete(n),
-        reopen: () => { drop("completed", n); drop("opened", n); drop("codes", n); state.step[n] = 0; }
+        reopen: () => { drop("completed", n); drop("opened", n); drop("codes", n); drop("begun", n); state.step[n] = 0; }
       }[b.dataset.act];
       if (b.dataset.act === "preview") { previewing = n; return go("#/gift/" + n); }
       const y = scrollY;
@@ -599,8 +620,8 @@
     img(C.home.image, "home.image"); img(C.home.cover && C.home.cover.image, "home.cover"); img(C.map.background, "map.background"); img(C.opening && C.opening.image, "opening.image"); img(C.ending.art, "ending.art"); img(C.celebrationImage, "celebrationImage"); img(C.ending.photo, "ending.photo");
     C.ending.photos.forEach((p) => img(p, "ending.photos"));
     Object.entries(C.secrets).forEach(([k, s]) => img(s.image, "secrets." + k));
-    C.chapters.forEach((ch, i) => {
-      const at = `Chapter ${i + 1}`;
+    C.chapters.concat(Q || []).forEach((ch, i) => {
+      const at = ch === Q ? "Side quest" : `Chapter ${i + 1}`;
       img(ch.image, at + " image"); img(ch.celebrationImage, at + " celebrationImage"); img(ch.gift.photo, at + " gift photo"); img(ch.recap && ch.recap.photo, at + " recap photo");
       if (["Tu regalo sorpresa", "La última sorpresa"].includes(ch.gift.name)) out.push(`${at}: the gift still has its temporary name.`);
       if (!ch.gift.photo && ch.gift.style !== "ticket") out.push(`${at}: no gift photo yet (a drawing is shown).`);
