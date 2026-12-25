@@ -100,7 +100,7 @@ Copy any block into the `challenges: [ ]` list of any chapter. Separate blocks w
 { type: "constellation", title: "...", instructions: "...", success: "..." }
 ```
 
-Any challenge accepts `music: "assets/audio/..."`, and a quiz accepts
+Chapters and challenges accept `music: "assets/audio/..."`, and a quiz accepts
 `sounds: { good: "yayy", bad: "pedo" }` with the clip names of section 8.
 
 If you change the final password, change the `letter` of each chapter to match.

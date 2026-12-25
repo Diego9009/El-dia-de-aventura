@@ -326,6 +326,7 @@
   /* ---------- Chapter ---------- */
   function drawChapter(n, extra) {
     const ch = chapter(n);
+    playSong(ch.music);
     const replay = extra === "repetir";
     // Finished but the gift is still wrapped: take her straight to it.
     if (isDone(n) && !state.opened.includes(n) && !replay) { history.replaceState(null, "", "#/gift/" + n); return render(); }
@@ -363,7 +364,7 @@
     cleanup = null;
     const ch = chapter(n), at = stepOf(n), cfg = ch.challenges[at];
     if (!cfg) return celebrate(n);
-    playSong(cfg.music);
+    playSong(cfg.music || ch.music);
 
     paint("challenge", `
       <header class="challenge__head">

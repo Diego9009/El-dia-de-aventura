@@ -28,6 +28,7 @@ window.Sound = (() => {
       clip = clips[name];
       clip.currentTime = 0;
       clip.play().catch(() => {});
+      balance();
       return;
     }
     if (!TUNES[name]) return;
@@ -55,10 +56,13 @@ window.Sound = (() => {
     level = volume;
     sync();
   }
+  /** The song steps back while a clip is sounding. */
+  const busy = () => !!clip && !clip.paused && !clip.ended;
+  const balance = () => { if (player) player.volume = busy() ? level * 0.3 : level; };
   function sync() {
     if (!enabled || !track || document.hidden) { if (player) player.pause(); return; }
     if (!player) { player = new Audio(); player.loop = true; }
-    player.volume = level;
+    balance();
     if (loaded !== track) {
       if (loaded) places[loaded] = player.currentTime;
       loaded = track;
@@ -76,6 +80,7 @@ window.Sound = (() => {
     Object.entries(list || {}).forEach(([name, path]) => {
       clips[name] = new Audio(path);
       clips[name].preload = "auto";
+      clips[name].onended = clips[name].onpause = balance;
     });
   }
   function stopClip() { if (clip) { clip.pause(); clip = null; } }
@@ -89,7 +94,7 @@ window.Sound = (() => {
   return {
     play, music, addClips, stopClip, setEnabled,
     get enabled() { return enabled; },
-    get busy() { return !!clip && !clip.paused && !clip.ended; }   // a clip is sounding
+    get busy() { return busy(); }   // a clip is sounding
   };
 })();
 

@@ -27,12 +27,12 @@ window.ADVENTURE = {
      at: "" opens the site right away. To test it earlier on your own phone,
      add #/admin to the address and tap "Open early on this device". */
   opening: {
-    at: "2026-12-25T09:00:00-06:00",
+    at: "2026-12-25T13:00:00-06:00",
     image: "assets/snoopy/espera.jpg",
     title: "Todavía no, princesa",
-    message: "Tu sorpresa se abre mañana, 25 de diciembre, a las 9:00 a.m.",
-    messageToday: "Tu sorpresa se abre hoy a las 9:00 a.m. Ya casi.",
-    note: "Guarda bien este código: mañana lo vas a necesitar."
+    message: "Tu sorpresa se abre mañana, 25 de diciembre, a la 1:00 p.m.",
+    messageToday: "Tu sorpresa se abre hoy a la 1:00 p.m. Ya casi.",
+    note: "Guarda bien este código: lo vas a necesitar para entrar."
   },
 
   /* ---------- 2. HOME PAGE ---------------------------------------------- */
@@ -69,6 +69,7 @@ window.ADVENTURE = {
        teaser      shown on the card even while LOCKED, so no spoilers here
        intro       shown when she opens the chapter
        image       optional illustration for the card
+       music       optional song that loops during the whole chapter
        startCode   optional. If you write a word here, she needs it to begin.
                    Use it so she can't rush ahead, e.g. tell her the word when
                    you leave the cinema. "" = no code needed.
@@ -96,6 +97,7 @@ window.ADVENTURE = {
     /* ===== CHAPTER 1 ==================================================== */
     {
       theme: "flowers",
+      music: "assets/audio/sims.m4a",
       title: "Flower Power",
       teaser: "Retos para dos, preguntas peligrosas y un jardín que crece contigo.",
       intro: "En este capítulo te ayuda tu pareja. Cada reto que completen hará florecer una parte de nuestro jardín.",
@@ -160,6 +162,7 @@ window.ADVENTURE = {
     /* ===== CHAPTER 2 ==================================================== */
     {
       theme: "cinema",
+      music: "assets/audio/suspenso.m4a",
       title: "Movie Time",
       teaser: "Una función especial, una selva a oscuras y un boleto con tu nombre.",
       intro: "Toda gran aventura empieza con las luces apagadas. Supera tres pruebas de cine y el boleto será tuyo.",
@@ -203,7 +206,6 @@ window.ADVENTURE = {
           type: "flashlight",
           title: "Perdidos en la selva",
           image: "assets/snoopy/selva.jpg",
-          music: "assets/audio/suspenso.m4a",
           instructions: "Se fue la luz en plena expedición. Mueve la linterna con el dedo y toca los cinco objetos escondidos.",
           // icon: compass, key, map, film, ticket, camera, popcorn, star,
           //       heart, paw, flower, moon, coffee, pad, trophy, clapper
@@ -272,6 +274,7 @@ window.ADVENTURE = {
        else in the site needs to be touched. */
     {
       theme: "arcade",
+      music: "assets/audio/wii.m4a",
       title: "Player Two",
       teaser: "Se busca segundo jugador. Experiencia requerida: hacer trampa con estilo.",
       intro: "Toda buena partida necesita la compañía de un player two, como en el It Takes Two. La mía siempre has sido tú.",
